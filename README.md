@@ -44,7 +44,7 @@ first audition.
 
 | Topic | Starting surface | Baseline boundary |
 | --- | --- | --- |
-| PTP-01 Release evidence | Manual release workflow, then Releases/Actions | No release until separately authorized |
+| PTP-01 Release evidence | Verified `v0.1.0` prerelease, then Releases/Actions | Training fixture only; no deployment or protected approval |
 | PTP-02 Secret protection | Repository security settings | No secret fixture or bypass included |
 | PTP-03 Supply chain | Pinned requirements and PR dependency review | No intentionally vulnerable dependency |
 | PTP-04 Code security | GitHub default CodeQL setup and real run results | No seeded vulnerability or guaranteed alert |
@@ -80,9 +80,14 @@ these files.
   blocked by TLS handshake failures at `files.pythonhosted.org`; local app
   execution was not verified. An isolated `.venv` was prepared but still needs
   the documented dependency installation when package access is available.
-- No release, deployment, environment, approval, ruleset, PR fixture, or
-  Copilot submission was created. PTP-01 remains blocked until its separately
-  authorized release fixture exists.
+- The separately authorized [training prerelease v0.1.0](https://github.com/tammym-demos/purrmission-hello-world/releases/tag/v0.1.0)
+  was created from `2e67a39069df559bd00b949345ba20c71f4b0b1a` by
+  [release run 49867294754, attempt 1](https://github.com/tammym-demos/purrmission-hello-world/actions/runs/49867294754).
+  Its tag/run SHA, downloaded ZIP checksum, all 14 archived source files, and
+  identical Actions-artifact/release contents were verified. See the completed
+  [evidence packet](docs/release-evidence-packet.md).
+- No deployment, environment, protected approval, ruleset, PR fixture, or
+  Copilot submission was created. The first audition has not started.
 
 ## Accounts and scope
 

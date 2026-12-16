@@ -27,6 +27,12 @@ silently disable, enable, or describe a control as enforced without evidence.
 
 ## PTP-01: Trace a release, then assemble a bounded prompt
 
+**Prepared fixture:** [Training v0.1.0](https://github.com/tammym-demos/purrmission-hello-world/releases/tag/v0.1.0)
+was created and technically verified on 2026-12-16 by one authorized dispatch.
+Use the completed [evidence packet](release-evidence-packet.md) for read-only
+navigation. Do not rerun preparation for the first audition. The steps below
+describe how preparation worked, not authorization for another release.
+
 **Prerequisite:** an owner separately authorizes one new public training
 prerelease, specifying an unused tag and the exact `main` revision.
 
