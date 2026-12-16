@@ -1,0 +1,106 @@
+name: Prepare training prerelease (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "New training tag (vMAJOR.MINOR.PATCH); creates a public prerelease"
+        required: true
+        default: v0.1.0
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: training-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate new tag
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Use a new vMAJOR.MINOR.PATCH tag."
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG"; then
+            echo "::error::Tag already exists. Do not overwrite or automatically retry."
+            exit 1
+          else
+            status=$?
+            if [[ "$status" -ne 2 ]]; then
+              echo "::error::Could not establish whether the tag exists."
+              exit "$status"
+            fi
+          fi
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - name: Package exact checked-out source
+        run: |
+          mkdir dist
+          git archive --format=zip --output=dist/hello-world.zip HEAD
+          cd dist
+          sha256sum hello-world.zip > SHA256SUMS.txt
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          base = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}"
+          sha = os.environ["GITHUB_SHA"]
+          evidence = {
+              "commit": sha,
+              "run": f"{base}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+              "runAttempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "workflow": f"{base}/blob/{sha}/.github/workflows/release.yml",
+              "package": "hello-world.zip",
+              "sha256": Path("SHA256SUMS.txt").read_text().split()[0],
+              "deployment": "not established",
+              "approval": "not established",
+              "monitoring": "not established",
+              "attestation": "not established",
+          }
+          Path("evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
+          PY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        id: artifact
+        with:
+          name: hello-world-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish training prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          ARTIFACT_URL: ${{ steps.artifact.outputs.artifact-url }}
+          ARTIFACT_DIGEST: ${{ steps.artifact.outputs.artifact-digest }}
+        run: |
+          printf '%s\n' \
+            'Training fixture only. Not a deployment or approval.' \
+            "Source commit: $GITHUB_SHA" \
+            "Producing run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (attempt $GITHUB_RUN_ATTEMPT)" \
+            "Actions artifact: $ARTIFACT_URL" \
+            "Actions artifact digest: $ARTIFACT_DIGEST" \
+            'Verify the separate hello-world.zip checksum in SHA256SUMS.txt.' \
+            'Deployment, approval, monitoring, and attestation: not established.' > dist/release-notes.md
+          gh release create "$TAG" dist/hello-world.zip dist/SHA256SUMS.txt dist/evidence.json \
+            --target "$GITHUB_SHA" --prerelease --title "Training $TAG" \
+            --notes-file dist/release-notes.md
