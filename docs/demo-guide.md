@@ -85,15 +85,18 @@ the direct pin makes every installation identical.
 
 ## PTP-04: Code analysis scope
 
-With explicit authorization for one scan, dispatch **CodeQL (manual)** at the
-approved revision and inspect its run and Security results. Only Python is
-selected. A clean run may produce no alert; that is a valid result, not a reason
-to insert a flaw. Show configured scope and limitations.
+GitHub automatically configured default CodeQL for **Python and Actions** during
+repository creation. Inspect the actual configuration, selected run, revision,
+and Security results read-only. Use an existing completed run for an audition;
+do not rerun it merely for recording. A clean run may produce no alert; that is
+a valid result, not a reason to insert a flaw. Show scope and limitations.
 
 A finding/dataflow audition needs a separately approved isolated fixture or a
 real suitable finding. This safe Hello World baseline cannot guarantee one.
-Do not silently enable default setup alongside the advanced workflow or claim
-the manual scan is a required PR check.
+There is no advanced CodeQL workflow in this repository. Do not silently add one
+alongside default setup or claim the existing scan is a required PR check.
+Changing scanning configuration or manually triggering a new scan requires
+separate authorization.
 
 ## PTP-05: Declared owner versus enforced review
 

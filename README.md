@@ -47,15 +47,17 @@ first audition.
 | PTP-01 Release evidence | Manual release workflow, then Releases/Actions | No release until separately authorized |
 | PTP-02 Secret protection | Repository security settings | No secret fixture or bypass included |
 | PTP-03 Supply chain | Pinned requirements and PR dependency review | No intentionally vulnerable dependency |
-| PTP-04 Code security | Manually dispatched CodeQL workflow | No seeded vulnerability or guaranteed alert |
+| PTP-04 Code security | GitHub default CodeQL setup and real run results | No seeded vulnerability or guaranteed alert |
 | PTP-05 Ownership and policy | CODEOWNERS and repository rules | Owner declaration is not enforcement |
 | PTP-06 Workflow and environment gates | Workflow permissions and environment exercise | No deployment or environment configured |
 | PTP-07 AI-assisted changes | Scoped greeting task, tests, PR review | No Copilot job submitted by setup |
 | PTP-08 Operations and recovery | Actual findings, records, revert plan | No incident or recovery fabricated |
 
 CI runs on pushes to `main` and on pull requests. Dependency review runs on pull
-requests and depends on dependency graph availability. CodeQL and release
-workflows are manual. Actions are pinned to immutable commit SHAs; comments
+requests and depends on dependency graph availability. The release workflow is
+manual. GitHub automatically configured default CodeQL scanning for Python and
+Actions when this repository was created; there is no duplicate advanced CodeQL
+workflow. Authored workflow actions are pinned to immutable commit SHAs; comments
 identify the major or release resolved at setup time, not an automatic update.
 
 Security-feature availability, Actions policy, rulesets, required reviewers,
@@ -63,6 +65,24 @@ and licensing must be verified in the actual organization. Repository creation
 does not establish any of those controls. No organization or repository security
 setting, required check, environment gate, or branch protection is configured by
 these files.
+
+### Verified setup snapshot: 2026-12-16
+
+- [Initial CI](https://github.com/tammym-demos/purrmission-hello-world/actions/runs/49865118170):
+  all five application tests passed on source commit `17c1581`.
+- [Initial default CodeQL run](https://github.com/tammym-demos/purrmission-hello-world/actions/runs/49865122541):
+  Python and Actions analysis jobs completed successfully. Completion alone is
+  not a claim that the system is secure or that a merge gate exists.
+- GitHub's repository API reported secret scanning and push protection enabled.
+  These were inherited defaults, not settings changed by this setup. Recheck
+  current settings before any demo; no synthetic-secret test has been performed.
+- Local Python syntax and workflow checks passed. Local Flask installation was
+  blocked by TLS handshake failures at `files.pythonhosted.org`; local app
+  execution was not verified. An isolated `.venv` was prepared but still needs
+  the documented dependency installation when package access is available.
+- No release, deployment, environment, approval, ruleset, PR fixture, or
+  Copilot submission was created. PTP-01 remains blocked until its separately
+  authorized release fixture exists.
 
 ## Accounts and scope
 
